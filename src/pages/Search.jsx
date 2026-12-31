@@ -38,7 +38,7 @@ export default function Search() {
   return (
     <main className="section">
       <SEO
-        title={query ? `Search: ${query}` : "Search Finds"}
+        title={q ? `Search: ${q}` : "Search Finds"}
         description="Search PickSathi for curated products, brands, and categories in Nepal."
       />
       <div className="container">

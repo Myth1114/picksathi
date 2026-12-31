@@ -1,16 +1,22 @@
+import Reveal from "../components/Reveal/Reveal";
+import SEO from "../components/SEO/SEO";
 import "./EditorialPage.css";
 
 export default function Terms() {
   return (
     <main className="section">
-      <div className="container editorial-page__container">
+      <SEO
+        title="Terms of Use"
+        description="Terms and conditions for using PickSathi."
+      />
+      <Reveal className="container editorial-page__container">
         <span className="eyebrow">Legal</span>
         <h1 className="heading-lg editorial-page__title">Terms of Use</h1>
         <p className="body-lead editorial-page__lead">
           Basic terms for browsing and using PickSathi.
         </p>
 
-        <div className="surface-card editorial-page__card">
+        <Reveal delay={1} className="surface-card editorial-page__card">
           <div className="editorial-page__block">
             <h2 className="heading-md">Product information</h2>
             <p className="body-sm">
@@ -36,8 +42,8 @@ export default function Terms() {
               collections, guides, or features.
             </p>
           </div>
-        </div>
-      </div>
+        </Reveal>
+      </Reveal>
     </main>
   );
 }

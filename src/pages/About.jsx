@@ -1,10 +1,16 @@
 import { Link } from "react-router-dom";
+import Reveal from "../components/Reveal/Reveal";
+import SEO from "../components/SEO/SEO";
 import "./EditorialPage.css";
 
 export default function About() {
   return (
     <main className="section">
-      <div className="container editorial-page__container">
+      <SEO
+        title="About PickSathi"
+        description="Learn how PickSathi curates and verifies products for shoppers in Nepal."
+      />
+      <Reveal className="container editorial-page__container">
         <span className="eyebrow">Our Story</span>
         <h1 className="heading-lg editorial-page__title">About PickSathi</h1>
         <p className="body-lead editorial-page__lead">
@@ -13,7 +19,7 @@ export default function About() {
           store listings.
         </p>
 
-        <div className="surface-card editorial-page__card">
+        <Reveal delay={1} className="surface-card editorial-page__card">
           <div className="editorial-page__block">
             <h2 className="heading-md">How we curate</h2>
             <p className="body-sm">
@@ -42,8 +48,8 @@ export default function About() {
               Read Disclosure
             </Link>
           </div>
-        </div>
-      </div>
+        </Reveal>
+      </Reveal>
     </main>
   );
 }

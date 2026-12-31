@@ -9,35 +9,21 @@ import {
 } from "lucide-react";
 import { sanityClient, urlFor } from "../lib/sanity";
 import { PRODUCT_DETAIL_QUERY } from "../lib/queries";
-import "./ProductDetail.css";
+import { analytics } from "../lib/analytics";
+import {
+  getOfferFreshness,
+  getDiscountPercent,
+  formatMoney,
+} from "../lib/freshness";
 
-function getPriceFreshness(dateString) {
-  if (!dateString)
-    return {
-      label: "Check merchant for latest price",
-      tone: "stale",
-      icon: AlertCircle,
-    };
-  const hoursAgo =
-    (Date.now() - new Date(dateString).getTime()) / (1000 * 60 * 60);
-  if (hoursAgo <= 24)
-    return {
-      label: "Price verified within 24h",
-      tone: "fresh",
-      icon: CheckCircle2,
-    };
-  if (hoursAgo <= 168) {
-    return {
-      label: `Checked ${new Date(dateString).toLocaleDateString()}`,
-      tone: "recent",
-      icon: Clock,
-    };
-  }
-  return {
-    label: "Price may be outdated — verify on store",
-    tone: "stale",
-    icon: AlertCircle,
-  };
+import Reveal from "../components/Reveal/Reveal";
+import "./ProductDetail.css";
+import SEO from "../components/SEO/SEO";
+
+function getToneIcon(tone) {
+  if (tone === "success") return CheckCircle2;
+  if (tone === "neutral") return Clock;
+  return AlertCircle;
 }
 
 export default function ProductDetail() {
@@ -45,24 +31,61 @@ export default function ProductDetail() {
   const [product, setProduct] = useState(null);
   const [activeImage, setActiveImage] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   useEffect(() => {
+    let active = true;
     setLoading(true);
+    setError(null);
+
     sanityClient
       .fetch(PRODUCT_DETAIL_QUERY, { slug })
       .then((data) => {
+        if (!active) return;
         setProduct(data);
         setActiveImage(0);
+
+        if (data) {
+          analytics.productView({
+            productId: data._id,
+            productName: data.name,
+            category: data.category?.name || null,
+            brand: data.brand || null,
+            market: "NP",
+          });
+        }
       })
-      .finally(() => setLoading(false));
+      .catch(() => {
+        if (!active) return;
+        setError("Could not load this product right now. Please try again.");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
   }, [slug]);
 
   if (loading) return <p className="detail-status">Loading product...</p>;
+
+  if (error) {
+    return (
+      <div className="detail-status">
+        <p>{error}</p>
+        <Link to="/explore" className="back-link">
+          ← Browse Explore
+        </Link>
+      </div>
+    );
+  }
+
   if (!product) {
     return (
       <div className="detail-status">
         <p>Product not found.</p>
-        <Link to="/" className="back-link">
+        <Link to="/explore" className="back-link">
           ← Back to PickSathi
         </Link>
       </div>
@@ -71,16 +94,29 @@ export default function ProductDetail() {
 
   const images = product.images || [];
   const mainImage = images[activeImage];
+  const ogImage = images[0]
+    ? urlFor(images[0]).width(1200).height(630).fit("crop").url()
+    : undefined;
 
   return (
     <main className="product-detail">
-      <Link to="/" className="back-link">
+      <SEO
+        title={product.name}
+        description={
+          product.description ||
+          `Check verified details, specifications, and current Nepal merchant offers for ${product.name} on PickSathi.`
+        }
+        image={ogImage}
+        type="product"
+      />
+
+      <Link to="/explore" className="back-link">
         <ArrowLeft size={16} /> Back to Discoveries
       </Link>
 
       <div className="product-detail__grid">
         {/* Left: Image Gallery */}
-        <section className="gallery">
+        <Reveal className="gallery">
           <div className="gallery__main">
             {mainImage ? (
               <img
@@ -90,7 +126,7 @@ export default function ProductDetail() {
                   .fit("crop")
                   .auto("format")
                   .url()}
-                alt={product.name}
+                alt={mainImage.alt || product.name}
               />
             ) : (
               <div className="gallery__placeholder">No image available</div>
@@ -106,6 +142,7 @@ export default function ProductDetail() {
                     i === activeImage ? "is-active" : ""
                   }`}
                   onClick={() => setActiveImage(i)}
+                  aria-label={`View image ${i + 1} of ${product.name}`}
                 >
                   <img
                     src={urlFor(img)
@@ -114,16 +151,16 @@ export default function ProductDetail() {
                       .fit("crop")
                       .auto("format")
                       .url()}
-                    alt={`${product.name} view ${i + 1}`}
+                    alt={img.alt || `${product.name} view ${i + 1}`}
                   />
                 </button>
               ))}
             </div>
           )}
-        </section>
+        </Reveal>
 
         {/* Right: Info & Offers */}
-        <section className="info">
+        <Reveal className="info" delay={1}>
           <div className="info__meta">
             <span>{product.category?.name || "Discovery"}</span>
             {product.brand && <span>• {product.brand}</span>}
@@ -140,18 +177,45 @@ export default function ProductDetail() {
             {product.offers && product.offers.length > 0 ? (
               <div className="offers__list">
                 {product.offers.map((offer) => {
-                  const freshness = getPriceFreshness(offer.lastPriceChecked);
-                  const FreshIcon = freshness.icon;
+                  // Match Sanity field name (lastPriceChecked) with freshness helper
+                  const normalizedOffer = {
+                    ...offer,
+                    status: offer.status || "active",
+                    lastPriceCheck:
+                      offer.lastPriceChecked || offer.lastPriceCheck,
+                  };
+                  const freshness = getOfferFreshness(normalizedOffer);
+                  const discount = freshness.showDiscount
+                    ? getDiscountPercent(normalizedOffer)
+                    : null;
+                  const formattedPrice = freshness.showPrice
+                    ? formatMoney(offer.price, offer.currency || "NPR")
+                    : null;
+                  const FreshIcon = getToneIcon(freshness.tone);
+
                   return (
                     <div key={offer._id} className="offer-row">
                       <div>
                         <div className="offer-row__merchant">
-                          {offer.merchant?.name}
+                          {offer.merchant?.name || "Merchant"}
                         </div>
-                        <div className="offer-row__price">
-                          {offer.currency || "NPR"}{" "}
-                          {offer.price.toLocaleString()}
-                        </div>
+
+                        {formattedPrice ? (
+                          <div className="offer-row__price">
+                            {formattedPrice}
+                            {discount && (
+                              <span className="offer-row__discount">
+                                {" "}
+                                (-{discount}%)
+                              </span>
+                            )}
+                          </div>
+                        ) : (
+                          <div className="offer-row__price">
+                            Check store for live price
+                          </div>
+                        )}
+
                         <div
                           className={`offer-row__freshness is-${freshness.tone}`}
                         >
@@ -159,14 +223,36 @@ export default function ProductDetail() {
                           <span>{freshness.label}</span>
                         </div>
                       </div>
-                      <a
-                        href={offer.affiliateUrl}
-                        target="_blank"
-                        rel="sponsored nofollow noopener"
-                        className="offer-row__cta"
-                      >
-                        Visit Store <ExternalLink size={15} />
-                      </a>
+
+                      {freshness.canBuy && offer.affiliateUrl ? (
+                        <a
+                          href={offer.affiliateUrl}
+                          target="_blank"
+                          rel="sponsored nofollow noopener"
+                          className="offer-row__cta"
+                          onClick={() =>
+                            analytics.affiliateClick({
+                              productId: product._id,
+                              productName: product.name,
+                              merchantId: offer.merchant?._id,
+                              merchantName: offer.merchant?.name,
+                              price: offer.price,
+                              currency: offer.currency || "NPR",
+                              placement: "product_detail_offer_list",
+                              market: offer.market || "NP",
+                            })
+                          }
+                        >
+                          Visit Store <ExternalLink size={15} />
+                        </a>
+                      ) : (
+                        <span
+                          className="offer-row__cta is-disabled"
+                          aria-disabled="true"
+                        >
+                          Unavailable
+                        </span>
+                      )}
                     </div>
                   );
                 })}
@@ -208,7 +294,7 @@ export default function ProductDetail() {
               </dl>
             </div>
           )}
-        </section>
+        </Reveal>
       </div>
     </main>
   );

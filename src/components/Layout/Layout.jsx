@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
-import { Link, NavLink, useNavigate } from "react-router-dom";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { Search, Menu, X, ArrowUpRight, ArrowRight } from "lucide-react";
 import "./Layout.css";
+import { analytics } from "../../lib/analytics";
+import { SITE_CONFIG } from "../../lib/siteConfig";
 
 const PRIMARY_LINKS = [
   { to: "/explore", label: "Explore", num: "01" },
@@ -15,7 +17,12 @@ export default function Layout({ children }) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [search, setSearch] = useState("");
   const navigate = useNavigate();
-
+  const location = useLocation();
+  // Scroll to top smoothly on every route change
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    analytics.pageView({ path: location.pathname, title: document.title });
+  }, [location.pathname]);
   const closeDrawer = () => setDrawerOpen(false);
 
   // Lock body scroll & close on Escape while drawer is open
@@ -164,7 +171,9 @@ export default function Layout({ children }) {
         </div>
       </aside>
 
-      <div className="site-main">{children}</div>
+      <div className="site-main" key={location.pathname}>
+        {children}
+      </div>
 
       <footer className="site-footer">
         <div className="container">
@@ -177,6 +186,25 @@ export default function Layout({ children }) {
                 Discover. Compare. Choose. A calm, curated product discovery
                 companion for everyday shoppers in Nepal.
               </p>
+              <div className="footer-socials" aria-label="Social links">
+                {SITE_CONFIG.social.map((item) => (
+                  <a
+                    key={item.label}
+                    href={item.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="footer-social-link"
+                  >
+                    {item.label}
+                  </a>
+                ))}
+                <a
+                  href={`mailto:${SITE_CONFIG.email}`}
+                  className="footer-social-link"
+                >
+                  Email
+                </a>
+              </div>
             </div>
 
             <div className="footer-col">

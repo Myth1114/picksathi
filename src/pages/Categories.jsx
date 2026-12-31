@@ -4,6 +4,7 @@ import { ArrowRight } from "lucide-react";
 import { sanityClient, urlFor } from "../lib/sanity";
 import { ALL_CATEGORIES_QUERY } from "../lib/queries";
 import "./Categories.css";
+import SEO from "../components/SEO/SEO";
 
 export default function Categories() {
   const [categories, setCategories] = useState([]);
@@ -18,6 +19,10 @@ export default function Categories() {
 
   return (
     <main className="section">
+      <SEO
+        title="Categories"
+        description="Explore PickSathi product categories to discover curated picks tailored to your needs."
+      />
       <div className="container">
         <span className="eyebrow">Browse by Department</span>
         <h1 className="heading-lg categories-page__title">All Categories</h1>

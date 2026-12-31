@@ -18,6 +18,7 @@ import AffiliateDisclosure from "./pages/AffiliateDisclosure";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
 import Terms from "./pages/Terms";
 import Advertise from "./pages/Advertise";
+import NotFound from "./pages/NotFound";
 
 export default function App() {
   return (
@@ -44,6 +45,7 @@ export default function App() {
           <Route path="/privacy-policy" element={<PrivacyPolicy />} />
           <Route path="/terms" element={<Terms />} />
           <Route path="/advertise" element={<Advertise />} />
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </Layout>
     </BrowserRouter>

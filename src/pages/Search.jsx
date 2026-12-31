@@ -5,6 +5,7 @@ import { sanityClient } from "../lib/sanity";
 import { SEARCH_PRODUCTS_QUERY } from "../lib/queries";
 import ProductCard from "../components/ProductCard/ProductCard";
 import "./Search.css";
+import SEO from "../components/SEO/SEO";
 
 export default function Search() {
   const [searchParams] = useSearchParams();
@@ -36,6 +37,10 @@ export default function Search() {
 
   return (
     <main className="section">
+      <SEO
+        title={query ? `Search: ${query}` : "Search Finds"}
+        description="Search PickSathi for curated products, brands, and categories in Nepal."
+      />
       <div className="container">
         <span className="eyebrow">Search</span>
         <h1 className="heading-lg search-page__title">

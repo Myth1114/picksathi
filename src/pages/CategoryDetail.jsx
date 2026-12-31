@@ -5,6 +5,7 @@ import { sanityClient } from "../lib/sanity";
 import { CATEGORY_DETAIL_QUERY } from "../lib/queries";
 import ProductCard from "../components/ProductCard/ProductCard";
 import "./CategoryDetail.css";
+import SEO from "../components/SEO/SEO";
 
 export default function CategoryDetail() {
   const { slug } = useParams();
@@ -35,6 +36,13 @@ export default function CategoryDetail() {
 
   return (
     <main className="section">
+      <SEO
+        title={category?.name || "Category"}
+        description={
+          category?.description ||
+          `Explore curated ${category?.name || ""} finds on PickSathi.`
+        }
+      />
       <div className="container">
         <Link to="/categories" className="category-detail__back">
           <ArrowLeft size={16} /> All Categories

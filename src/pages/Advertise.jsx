@@ -1,10 +1,16 @@
 import { Link } from "react-router-dom";
+import Reveal from "../components/Reveal/Reveal";
+import SEO from "../components/SEO/SEO";
 import "./EditorialPage.css";
 
 export default function Advertise() {
   return (
     <main className="section">
-      <div className="container editorial-page__container">
+      <SEO
+        title="Advertise & Partner"
+        description="Partner with PickSathi for transparent product discovery campaigns."
+      />
+      <Reveal className="container editorial-page__container">
         <span className="eyebrow">Partnerships</span>
         <h1 className="heading-lg editorial-page__title">
           Advertise &amp; Partner
@@ -14,7 +20,7 @@ export default function Advertise() {
           guides built for shoppers in Nepal.
         </p>
 
-        <div className="surface-card editorial-page__card">
+        <Reveal delay={1} className="surface-card editorial-page__card">
           <div className="editorial-page__block">
             <h2 className="heading-md">Ways to collaborate</h2>
             <ul className="editorial-page__list">
@@ -45,8 +51,8 @@ export default function Advertise() {
               About PickSathi
             </Link>
           </div>
-        </div>
-      </div>
+        </Reveal>
+      </Reveal>
     </main>
   );
 }

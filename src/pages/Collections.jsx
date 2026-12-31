@@ -4,6 +4,8 @@ import { ArrowRight } from "lucide-react";
 import { sanityClient, urlFor } from "../lib/sanity";
 import { ALL_COLLECTIONS_QUERY } from "../lib/queries";
 import "./Collections.css";
+import Reveal from "../components/Reveal/Reveal";
+import SEO from "../components/SEO/SEO";
 
 export default function Collections() {
   const [collections, setCollections] = useState([]);
@@ -18,7 +20,11 @@ export default function Collections() {
 
   return (
     <main className="section">
-      <div className="container">
+      <SEO
+        title="Collections"
+        description="Handpicked product collections organized by theme, occasion, and NPR budget."
+      />
+      <Reveal className="container">
         <span className="eyebrow">Curated Lists</span>
         <h1 className="heading-lg collections-page__title">Collections</h1>
         <p className="body-lead collections-page__lead">
@@ -77,7 +83,7 @@ export default function Collections() {
             ))}
           </div>
         )}
-      </div>
+      </Reveal>
     </main>
   );
 }

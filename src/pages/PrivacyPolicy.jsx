@@ -1,16 +1,22 @@
+import Reveal from "../components/Reveal/Reveal";
+import SEO from "../components/SEO/SEO";
 import "./EditorialPage.css";
 
 export default function PrivacyPolicy() {
   return (
     <main className="section">
-      <div className="container editorial-page__container">
+      <SEO
+        title="Privacy Policy"
+        description="Read how PickSathi handles privacy and non-personal analytics."
+      />
+      <Reveal className="container editorial-page__container">
         <span className="eyebrow">Legal</span>
         <h1 className="heading-lg editorial-page__title">Privacy Policy</h1>
         <p className="body-lead editorial-page__lead">
           How PickSathi handles basic site analytics and visitor privacy.
         </p>
 
-        <div className="surface-card editorial-page__card">
+        <Reveal delay={1} className="surface-card editorial-page__card">
           <div className="editorial-page__block">
             <h2 className="heading-md">No accounts or payment data</h2>
             <p className="body-sm">
@@ -38,8 +44,8 @@ export default function PrivacyPolicy() {
               can improve what we curate.
             </p>
           </div>
-        </div>
-      </div>
+        </Reveal>
+      </Reveal>
     </main>
   );
 }

@@ -7,6 +7,8 @@ import { HOME_QUERY } from "../lib/queries";
 import ProductCard from "../components/ProductCard/ProductCard";
 import "./Home.css";
 import HeroSection from "../components/Hero/HeroSection";
+import Reveal from "../components/Reveal/Reveal";
+import SEO from "../components/SEO/SEO";
 
 export default function Home() {
   const [data, setData] = useState(null);
@@ -28,12 +30,16 @@ export default function Home() {
       : data.recentProducts;
   return (
     <main>
+      <SEO
+        title="Discover better products. Make smarter choices."
+        description="A calm, curated product discovery companion for everyday shoppers in Nepal. Explore verified finds, collections, and buying guides."
+      />
       <HeroSection products={heroProducts} />
 
       {/* 1. Featured Categories */}
       {data.categories?.length > 0 && (
         <section className="section section--alt">
-          <div className="container">
+          <Reveal className="container">
             <div className="section__header">
               <div>
                 <span className="eyebrow">Shop by department</span>
@@ -68,14 +74,14 @@ export default function Home() {
                 </Link>
               ))}
             </div>
-          </div>
+          </Reveal>
         </section>
       )}
 
       {/* 2. Editor's Picks */}
       {data.featuredProducts?.length > 0 && (
         <section className="section">
-          <div className="container">
+          <Reveal className="container">
             <div className="section__header">
               <div>
                 <span className="eyebrow">Handpicked by PickSathi</span>
@@ -90,14 +96,14 @@ export default function Home() {
                 <ProductCard key={product._id} product={product} />
               ))}
             </div>
-          </div>
+          </Reveal>
         </section>
       )}
 
       {/* 3. Recent Discoveries */}
       {data.recentProducts?.length > 0 && (
         <section className="section section--alt">
-          <div className="container">
+          <Reveal className="container">
             <div className="section__header">
               <div>
                 <span className="eyebrow">Just added</span>
@@ -112,14 +118,14 @@ export default function Home() {
                 <ProductCard key={product._id} product={product} />
               ))}
             </div>
-          </div>
+          </Reveal>
         </section>
       )}
 
       {/* 4. Curated Collections */}
       {data.collections?.length > 0 && (
         <section className="section">
-          <div className="container">
+          <Reveal className="container">
             <div className="section__header">
               <div>
                 <span className="eyebrow">Themed lists</span>
@@ -160,7 +166,7 @@ export default function Home() {
                 </Link>
               ))}
             </div>
-          </div>
+          </Reveal>
         </section>
       )}
 

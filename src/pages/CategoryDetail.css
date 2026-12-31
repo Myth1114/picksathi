@@ -1,0 +1,20 @@
+.category-detail__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+  margin-bottom: 1.5rem;
+}
+
+.category-detail__back:hover {
+  color: var(--color-primary);
+}
+
+.category-detail__title {
+  margin-bottom: 0.5rem;
+}
+
+.category-detail__lead {
+  margin-bottom: 2.25rem;
+}

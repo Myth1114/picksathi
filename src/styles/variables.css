@@ -1,0 +1,23 @@
+:root {
+  /* PickSathi Editorial Palette */
+  --color-bg: #f4f0e6; /* Warm Sand / Cream base */
+  --color-surface: #ffffff; /* Card surface */
+  --color-surface-alt: #f2e7d8; /* Warm Sand accent */
+  --color-text: #2e231d; /* Earth Brown primary text */
+  --color-text-muted: #6b5c54;
+  --color-primary: #4a2545; /* Deep Plum */
+  --color-accent: #b9654b; /* Terracotta */
+  --color-highlight: #d99b26; /* Marigold */
+  --color-border: #e2d9cc;
+
+  /* Typography */
+  --font-heading: "Fraunces", Georgia, serif;
+  --font-body: "Manrope", system-ui, -apple-system, sans-serif;
+
+  /* Layout & Spacing */
+  --max-width: 1240px;
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --shadow-card: 0 2px 10px rgba(46, 35, 29, 0.05);
+}

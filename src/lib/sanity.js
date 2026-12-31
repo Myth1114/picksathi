@@ -1,12 +1,12 @@
 import { createClient } from "@sanity/client";
-import { createImageUrlBuilder } from "@sanity/image-url";
+import imageUrlBuilder from "@sanity/image-url";
 
 export const sanityClient = createClient({
-  projectId: import.meta.env.SANITY_PROJECT_ID,
-  dataset: import.meta.env.SANITY_DATASET || "production",
-  apiVersion: "2026-03-01", // Locks API behavior to a fixed date
-  useCdn: true, // Fast global CDN for public read queries
+  projectId: import.meta.env.VITE_SANITY_PROJECT_ID || "gb01yk3o",
+  dataset: import.meta.env.VITE_SANITY_DATASET || "production",
+  apiVersion: "2024-01-01",
+  useCdn: true,
 });
 
-const builder = createImageUrlBuilder(sanityClient);
+const builder = imageUrlBuilder(sanityClient);
 export const urlFor = (source) => builder.image(source);

@@ -5,7 +5,9 @@ import { ArrowLeft } from "lucide-react";
 import { sanityClient, urlFor } from "../lib/sanity";
 import { GUIDE_DETAIL_QUERY } from "../lib/queries";
 import ProductCard from "../components/ProductCard/ProductCard";
+
 import "./GuideDetail.css";
+import { GuideDetailSkeleton } from "../components/Skeleton/Skeleton";
 
 export default function GuideDetail() {
   const { slug } = useParams();
@@ -20,7 +22,7 @@ export default function GuideDetail() {
       .finally(() => setLoading(false));
   }, [slug]);
 
-  if (loading) return <p className="state-message">Loading guide...</p>;
+  if (loading) return <GuideDetailSkeleton />;
   if (!guide) {
     return (
       <main className="section">

@@ -4,6 +4,7 @@ import { ArrowRight } from "lucide-react";
 import { sanityClient, urlFor } from "../lib/sanity";
 import { ALL_GUIDES_QUERY } from "../lib/queries";
 import "./Guides.css";
+import { EditorialListSkeleton } from "../components/Skeleton/Skeleton";
 
 export default function Guides() {
   const [guides, setGuides] = useState([]);
@@ -27,7 +28,7 @@ export default function Guides() {
         </p>
 
         {loading ? (
-          <p className="state-message">Loading guides...</p>
+          <EditorialListSkeleton count="{3}" />
         ) : guides.length === 0 ? (
           <p className="state-message">
             No buying guides published yet. Add your first one in Sanity Studio.

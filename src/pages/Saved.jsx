@@ -6,12 +6,13 @@ import { useSaved } from "../lib/useSaved";
 import ProductCard from "../components/ProductCard/ProductCard";
 import SEO from "../components/SEO/SEO";
 import Reveal from "../components/Reveal/Reveal";
-
+import { ProductCardSkeletonGrid } from "../components/Skeleton/Skeleton";
+import { useCompare } from "../lib/useCompare";
 export default function Saved() {
   const { savedSlugs, clearSaved } = useSaved();
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
-
+  const { isCompared, toggleCompare } = useCompare();
   useEffect(() => {
     let active = true;
     sanityClient
@@ -44,7 +45,7 @@ export default function Saved() {
         </p>
 
         {loading ? (
-          <p className="state-message">Loading saved finds...</p>
+          <ProductCardSkeletonGrid count="{6}" />
         ) : savedProducts.length === 0 ? (
           <div className="state-message">
             <p>You haven&apos;t saved any finds yet.</p>
@@ -80,7 +81,12 @@ export default function Saved() {
             </div>
             <div className="grid-products">
               {savedProducts.map((product) => (
-                <ProductCard key={product._id} product={product} />
+                <ProductCard
+                  key={product._id}
+                  product={product}
+                  isCompared={isCompared(product.slug)}
+                  onCompareToggle={(item) => toggleCompare(item.slug)}
+                />
               ))}
             </div>
           </>

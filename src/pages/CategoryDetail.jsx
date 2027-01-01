@@ -6,12 +6,13 @@ import { CATEGORY_DETAIL_QUERY } from "../lib/queries";
 import ProductCard from "../components/ProductCard/ProductCard";
 import "./CategoryDetail.css";
 import SEO from "../components/SEO/SEO";
-
+import { ProductCardSkeletonGrid } from "../components/Skeleton/Skeleton";
+import { useCompare } from "../lib/useCompare";
 export default function CategoryDetail() {
   const { slug } = useParams();
   const [category, setCategory] = useState(null);
   const [loading, setLoading] = useState(true);
-
+  const { isCompared, toggleCompare } = useCompare();
   useEffect(() => {
     setLoading(true);
     sanityClient
@@ -20,7 +21,7 @@ export default function CategoryDetail() {
       .finally(() => setLoading(false));
   }, [slug]);
 
-  if (loading) return <p className="state-message">Loading category...</p>;
+  if (loading) return <ProductCardSkeletonGrid count="{6}" />;
   if (!category) {
     return (
       <main className="section">
@@ -59,7 +60,12 @@ export default function CategoryDetail() {
         {category.products?.length > 0 ? (
           <div className="grid-products">
             {category.products.map((product) => (
-              <ProductCard key={product._id} product={product} />
+              <ProductCard
+                key={product._id}
+                product={product}
+                isCompared={isCompared(product.slug)}
+                onCompareToggle={(item) => toggleCompare(item.slug)}
+              />
             ))}
           </div>
         ) : (

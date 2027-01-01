@@ -7,11 +7,19 @@ import {
   AlertCircle,
   ArrowLeft,
   Heart,
+  Star,
+  Store,
+  Truck,
+  ShieldCheck,
+  Plus,
+  Check,
 } from "lucide-react";
+import { useCompare } from "../lib/useCompare";
 import { sanityClient, urlFor } from "../lib/sanity";
 import { PRODUCT_DETAIL_QUERY } from "../lib/queries";
 import { analytics } from "../lib/analytics";
 import { useSaved } from "../lib/useSaved";
+
 import {
   getOfferFreshness,
   getDiscountPercent,
@@ -20,6 +28,7 @@ import {
 import Reveal from "../components/Reveal/Reveal";
 import SEO from "../components/SEO/SEO";
 import "./ProductDetail.css";
+import { ProductDetailSkeleton } from "../components/Skeleton/Skeleton";
 
 function getToneIcon(tone) {
   if (tone === "success") return CheckCircle2;
@@ -39,6 +48,7 @@ function getSafeExternalUrl(url) {
 export default function ProductDetail() {
   const { slug } = useParams();
   const { isSaved, toggleSave } = useSaved();
+  const { isCompared, toggleCompare, isFull } = useCompare();
 
   const [product, setProduct] = useState(null);
   const [activeImage, setActiveImage] = useState(0);
@@ -80,7 +90,7 @@ export default function ProductDetail() {
     };
   }, [slug]);
 
-  if (loading) return <p className="detail-status">Loading product...</p>;
+  if (loading) return <ProductDetailSkeleton />;
 
   if (error) {
     return (
@@ -111,10 +121,16 @@ export default function ProductDetail() {
     : undefined;
 
   const saved = isSaved(slug);
+  const compared = isCompared(slug);
+  const compareDisabled = !compared && isFull;
   const offers = product.offers || [];
   const specs = product.specs || [];
   const highlights = product.highlights || [];
   const hasSpecs = specs.length > 0;
+  const hasSocialProof =
+    typeof product.rating === "number" ||
+    typeof product.ratingCount === "number" ||
+    Boolean(product.totalSold);
 
   const badgeLabel = product.isFeatured
     ? "Editor's Pick"
@@ -209,6 +225,29 @@ export default function ProductDetail() {
 
           <h1 className="info__title">{product.name}</h1>
 
+          {hasSocialProof && (
+            <div className="detail-social-proof">
+              {typeof product.rating === "number" && (
+                <span className="detail-rating">
+                  <Star size={14} className="detail-rating__star" />
+                  <strong>{product.rating.toFixed(1)}</strong>
+                  <span className="detail-rating__outof">/ 5</span>
+                </span>
+              )}
+              {typeof product.ratingCount === "number" && (
+                <span className="detail-social-proof__item">
+                  {product.ratingCount}{" "}
+                  {product.ratingCount === 1 ? "rating" : "ratings"}
+                </span>
+              )}
+              {product.totalSold && (
+                <span className="detail-social-proof__sold">
+                  {product.totalSold}
+                </span>
+              )}
+            </div>
+          )}
+
           {product.description && (
             <p className="info__desc">{product.description}</p>
           )}
@@ -257,6 +296,31 @@ export default function ProductDetail() {
               <Heart size={16} className="detail-save-btn__icon" />
               <span>{saved ? "Saved to Finds" : "Save Find"}</span>
             </button>
+            <button
+              type="button"
+              className={`detail-compare-btn ${
+                compared ? "detail-compare-btn--active" : ""
+              }`.trim()}
+              aria-pressed={compared}
+              disabled={compareDisabled}
+              title={
+                compareDisabled
+                  ? "Compare drawer is full (max 3 items)"
+                  : compared
+                  ? "Remove from comparison"
+                  : "Add to comparison"
+              }
+              onClick={() => toggleCompare(slug)}
+            >
+              {compared ? <Check size={16} /> : <Plus size={16} />}
+              <span>
+                {compared
+                  ? "In Compare"
+                  : compareDisabled
+                  ? "Compare Full"
+                  : "Compare"}
+              </span>
+            </button>
           </div>
         </div>
       </Reveal>
@@ -300,75 +364,115 @@ export default function ProductDetail() {
                 const formattedPrice = freshness.showPrice
                   ? formatMoney(offer.price, offer.currency || "NPR")
                   : null;
+                const previousPrice =
+                  discount && typeof offer.previousPrice === "number"
+                    ? formatMoney(offer.previousPrice, offer.currency || "NPR")
+                    : null;
                 const safeUrl = getSafeExternalUrl(offer.affiliateUrl);
                 const FreshIcon = getToneIcon(freshness.tone);
+                const hasMetaNotes =
+                  Boolean(offer.sellerName) ||
+                  Boolean(offer.deliveryInfo) ||
+                  Boolean(offer.returnPolicy);
 
                 return (
-                  <div key={offer._id} className="offer-row">
-                    <div className="offer-row__info">
-                      <div className="offer-row__merchant">
-                        {offer.merchant?.name || "Merchant"}
+                  <div key={offer._id} className="offer-card">
+                    <div className="offer-row">
+                      <div className="offer-row__info">
+                        <div className="offer-row__merchant">
+                          {offer.merchant?.name || "Merchant"}
+                        </div>
+
+                        <div
+                          className={`offer-row__freshness is-${freshness.tone}`}
+                        >
+                          <FreshIcon size={13} />
+                          <span>{freshness.label}</span>
+                        </div>
                       </div>
 
-                      <div
-                        className={`offer-row__freshness is-${freshness.tone}`}
-                      >
-                        <FreshIcon size={13} />
-                        <span>{freshness.label}</span>
-                      </div>
-                    </div>
-
-                    <div className="offer-row__right">
-                      <div className="offer-row__pricing">
-                        {formattedPrice ? (
-                          <>
-                            <span className="offer-row__price">
-                              {formattedPrice}
-                            </span>
-                            {discount && (
-                              <span className="offer-row__discount">
-                                -{discount}%
+                      <div className="offer-row__right">
+                        <div className="offer-row__pricing-stack">
+                          <div className="offer-row__pricing">
+                            {formattedPrice ? (
+                              <>
+                                <span className="offer-row__price">
+                                  {formattedPrice}
+                                </span>
+                                {discount && (
+                                  <span className="offer-row__discount">
+                                    -{discount}%
+                                  </span>
+                                )}
+                              </>
+                            ) : (
+                              <span className="offer-row__price offer-row__price--muted">
+                                Check store
                               </span>
                             )}
-                          </>
+                          </div>
+                          {previousPrice && (
+                            <span className="offer-row__prev-price">
+                              {previousPrice}
+                            </span>
+                          )}
+                        </div>
+
+                        {freshness.canBuy && safeUrl ? (
+                          <a
+                            href={safeUrl}
+                            target="_blank"
+                            rel="sponsored nofollow noopener"
+                            className="offer-row__cta"
+                            onClick={() =>
+                              analytics.affiliateClick({
+                                productId: product._id,
+                                productName: product.name,
+                                merchantId: offer.merchant?._id,
+                                merchantName: offer.merchant?.name,
+                                price: offer.price,
+                                currency: offer.currency || "NPR",
+                                placement: "product_detail_offer_list",
+                                market: offer.market || "NP",
+                              })
+                            }
+                          >
+                            <span>Visit Store</span>
+                            <ExternalLink size={14} />
+                          </a>
                         ) : (
-                          <span className="offer-row__price offer-row__price--muted">
-                            Check store
+                          <span
+                            className="offer-row__cta is-disabled"
+                            aria-disabled="true"
+                          >
+                            Unavailable
                           </span>
                         )}
                       </div>
-
-                      {freshness.canBuy && safeUrl ? (
-                        <a
-                          href={safeUrl}
-                          target="_blank"
-                          rel="sponsored nofollow noopener"
-                          className="offer-row__cta"
-                          onClick={() =>
-                            analytics.affiliateClick({
-                              productId: product._id,
-                              productName: product.name,
-                              merchantId: offer.merchant?._id,
-                              merchantName: offer.merchant?.name,
-                              price: offer.price,
-                              currency: offer.currency || "NPR",
-                              placement: "product_detail_offer_list",
-                              market: offer.market || "NP",
-                            })
-                          }
-                        >
-                          <span>Visit Store</span>
-                          <ExternalLink size={14} />
-                        </a>
-                      ) : (
-                        <span
-                          className="offer-row__cta is-disabled"
-                          aria-disabled="true"
-                        >
-                          Unavailable
-                        </span>
-                      )}
                     </div>
+
+                    {hasMetaNotes && (
+                      <div className="offer-meta">
+                        {offer.sellerName && (
+                          <span className="offer-meta__item">
+                            <Store size={13} />
+                            <span>Sold by {offer.sellerName}</span>
+                          </span>
+                        )}
+                        {offer.deliveryInfo && (
+                          <span className="offer-meta__item">
+                            <Truck size={13} />
+                            <span>{offer.deliveryInfo}</span>
+                          </span>
+                        )}
+                        {offer.returnPolicy && (
+                          <span className="offer-meta__item">
+                            <ShieldCheck size={13} />
+                            <span>{offer.returnPolicy}</span>
+                          </span>
+                        )}
+                      </div>
+                    )}
                   </div>
                 );
               })}

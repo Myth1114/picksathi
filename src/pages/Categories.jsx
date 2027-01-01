@@ -5,6 +5,7 @@ import { sanityClient, urlFor } from "../lib/sanity";
 import { ALL_CATEGORIES_QUERY } from "../lib/queries";
 import "./Categories.css";
 import SEO from "../components/SEO/SEO";
+import { CategoriesSkeleton } from "../components/Skeleton/Skeleton";
 
 export default function Categories() {
   const [categories, setCategories] = useState([]);
@@ -32,7 +33,7 @@ export default function Categories() {
         </p>
 
         {loading ? (
-          <p className="state-message">Loading categories...</p>
+          <CategoriesSkeleton count="{6}" />
         ) : categories.length === 0 ? (
           <p className="state-message">No categories published yet.</p>
         ) : (

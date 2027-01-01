@@ -3,17 +3,18 @@ import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { sanityClient, urlFor } from "../lib/sanity";
 import { HOME_QUERY } from "../lib/queries";
-
+import { useCompare } from "../lib/useCompare";
 import ProductCard from "../components/ProductCard/ProductCard";
 import "./Home.css";
 import HeroSection from "../components/Hero/HeroSection";
 import Reveal from "../components/Reveal/Reveal";
 import SEO from "../components/SEO/SEO";
+import { HomeSkeleton } from "../components/Skeleton/Skeleton";
 
 export default function Home() {
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
-
+  const { isCompared, toggleCompare } = useCompare();
   useEffect(() => {
     sanityClient
       .fetch(HOME_QUERY)
@@ -21,8 +22,7 @@ export default function Home() {
       .catch((err) => setError(err.message));
   }, []);
 
-  if (error)
-    return <p className="state-message">Error loading PickSathi: {error}</p>;
+  if (error) return <HomeSkeleton />;
   if (!data) return <p className="state-message">Curating discoveries...</p>;
   const heroProducts =
     data.featuredProducts?.length > 0
@@ -93,7 +93,12 @@ export default function Home() {
             </div>
             <div className="grid-products">
               {data.featuredProducts.map((product) => (
-                <ProductCard key={product._id} product={product} />
+                <ProductCard
+                  key={product._id}
+                  product={product}
+                  isCompared={isCompared(product.slug)}
+                  onCompareToggle={(item) => toggleCompare(item.slug)}
+                />
               ))}
             </div>
           </Reveal>
@@ -115,7 +120,12 @@ export default function Home() {
             </div>
             <div className="grid-products">
               {data.recentProducts.map((product) => (
-                <ProductCard key={product._id} product={product} />
+                <ProductCard
+                  key={product._id}
+                  product={product}
+                  isCompared={isCompared(product.slug)}
+                  onCompareToggle={(item) => toggleCompare(item.slug)}
+                />
               ))}
             </div>
           </Reveal>

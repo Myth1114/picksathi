@@ -21,6 +21,7 @@ import Advertise from "./pages/Advertise";
 import NotFound from "./pages/NotFound";
 import ErrorBoundary from "./components/ErrorBoundary/ErrorBoundary";
 import Saved from "./pages/Saved";
+import CompareDrawer from "./components/CompareDrawer/CompareDrawer";
 
 export default function App() {
   return (
@@ -51,6 +52,7 @@ export default function App() {
             <Route path="*" element={<NotFound />} />
             <Route path="/saved" element={<Saved />} />
           </Routes>
+          <CompareDrawer />
         </ErrorBoundary>
       </Layout>
     </BrowserRouter>

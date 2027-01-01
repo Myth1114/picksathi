@@ -230,6 +230,43 @@
   fill: #b85c38;
   stroke: #b85c38;
 }
+/* Compare button beside Save Find */
+.detail-compare-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0.65rem 1.2rem;
+  border-radius: 999px;
+  border: 1px solid var(--color-border, #d8cbb8);
+  background: var(--color-surface, #ffffff);
+  color: var(--color-text, #2b2118);
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease,
+    color 0.18s ease;
+}
+
+.detail-compare-btn:hover:not(:disabled) {
+  border-color: var(--color-primary, #3d2238);
+  background: var(--color-surface-alt, #f4efe6);
+}
+
+.detail-compare-btn--active {
+  background: var(--color-primary, #3d2238);
+  border-color: var(--color-primary, #3d2238);
+  color: #f9f6f1;
+}
+
+.detail-compare-btn--active:hover:not(:disabled) {
+  background: #4e2d48;
+  border-color: #4e2d48;
+}
+
+.detail-compare-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
 
 /* Ticket-style Dashed Divider */
 .detail-divider {
@@ -455,4 +492,83 @@
   margin: 0;
   font-size: 0.88rem;
   color: var(--color-text, #2b2118);
+}
+/* Social Proof Row (Rating, Reviews, Total Sold) */
+.detail-social-proof {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  font-size: 0.88rem;
+  color: var(--color-text-muted, #6f6257);
+}
+
+.detail-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--color-text, #2b2118);
+}
+
+.detail-rating__star {
+  fill: #f4c152;
+  stroke: #d9a02a;
+}
+
+.detail-rating__outof {
+  color: var(--color-text-muted, #6f6257);
+  font-size: 0.82rem;
+}
+
+.detail-social-proof__sold {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--color-surface-alt, #f4efe6);
+  border: 1px solid var(--color-border, #e6dccf);
+  color: var(--color-text, #2b2118);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+/* Offer Card wrapper with Merchant / Delivery / Return metadata */
+.offer-card {
+  background: var(--color-bg, #faf7f2);
+  border-radius: 12px;
+  border: 1px solid var(--color-border, #e6dccf);
+  overflow: hidden;
+}
+
+.offer-card .offer-row {
+  border: none;
+  border-radius: 0;
+  background: transparent;
+}
+
+.offer-row__pricing-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1px;
+}
+
+.offer-row__prev-price {
+  font-size: 0.76rem;
+  color: var(--color-text-muted, #6f6257);
+  text-decoration: line-through;
+}
+
+.offer-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  padding: 0.6rem 1rem 0.75rem;
+  border-top: 1px dashed var(--color-border, #e6dccf);
+  font-size: 0.78rem;
+  color: var(--color-text-muted, #5c5046);
+}
+
+.offer-meta__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
 }

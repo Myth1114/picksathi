@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
-import { Search, Menu, X, ArrowUpRight, ArrowRight } from "lucide-react";
+import { Search, Menu, X, ArrowUpRight, ArrowRight, Heart } from "lucide-react";
 import "./Layout.css";
 import { analytics } from "../../lib/analytics";
 import { SITE_CONFIG } from "../../lib/siteConfig";
+
+import { useSaved } from "../../lib/useSaved";
 
 const PRIMARY_LINKS = [
   { to: "/explore", label: "Explore", num: "01" },
@@ -11,12 +13,14 @@ const PRIMARY_LINKS = [
   { to: "/collections", label: "Collections", num: "03" },
   { to: "/guides", label: "Guides", num: "04" },
   { to: "/about", label: "About", num: "05" },
-  { to: "/saved", label: "Wishlish", num: "06" },
 ];
 
 export default function Layout({ children }) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [search, setSearch] = useState("");
+
+  const { savedSlugs } = useSaved();
+  const savedCount = savedSlugs.length;
   const navigate = useNavigate();
   const location = useLocation();
   // Scroll to top smoothly on every route change
@@ -79,6 +83,17 @@ export default function Layout({ children }) {
                 aria-label="Search products"
               />
             </form>
+            <Link
+              to="/saved"
+              className="nav-saved-link"
+              aria-label={`Saved finds (${savedCount})`}
+            >
+              <Heart size={16} className="nav-saved-link__icon" />
+              <span className="nav-saved-link__label">Saved</span>
+              {savedCount > 0 && (
+                <span className="nav-saved-badge">{savedCount}</span>
+              )}
+            </Link>
             <button
               type="button"
               className="drawer-trigger"
@@ -145,6 +160,21 @@ export default function Layout({ children }) {
               <ArrowRight size={18} className="drawer-nav__arrow" />
             </NavLink>
           ))}
+
+          <NavLink
+            to="/saved"
+            className="drawer-nav__link"
+            onClick={closeDrawer}
+          >
+            <span className="drawer-nav__num">06</span>
+            <span className="drawer-nav__label drawer-nav__label--saved">
+              Saved
+              {savedCount > 0 && (
+                <span className="nav-saved-badge">{savedCount}</span>
+              )}
+            </span>
+            <ArrowRight size={18} className="drawer-nav__arrow" />
+          </NavLink>
         </nav>
 
         <div className="side-drawer__footer">

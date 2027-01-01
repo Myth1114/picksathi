@@ -6,7 +6,9 @@ import { analytics } from "../lib/analytics";
 import ProductCard from "../components/ProductCard/ProductCard";
 import SEO from "../components/SEO/SEO";
 import Reveal from "../components/Reveal/Reveal";
+import { useCompare } from "../lib/useCompare";
 import "./Explore.css";
+import { ExploreSkeleton } from "../components/Skeleton/Skeleton";
 
 const PRICE_RANGES = [
   { value: "all", label: "Price: Any" },
@@ -29,7 +31,7 @@ export default function Explore() {
   const activeMerchant = searchParams.get("merchant") || "all";
   const priceRange = searchParams.get("price") || "all";
   const sort = searchParams.get("sort") || "recent";
-
+  const { isCompared, toggleCompare } = useCompare();
   const updateFilter = (key, value) => {
     const next = new URLSearchParams(searchParams);
     const trimmed = typeof value === "string" ? value.trim() : value;
@@ -257,7 +259,7 @@ export default function Explore() {
         </div>
 
         {loading ? (
-          <p className="state-message">Loading products...</p>
+          <ExploreSkeleton count="{6}" />
         ) : error ? (
           <p className="state-message">{error}</p>
         ) : filtered.length === 0 ? (
@@ -282,7 +284,12 @@ export default function Explore() {
             </p>
             <div className="grid-products">
               {filtered.map((product) => (
-                <ProductCard key={product._id} product={product} />
+                <ProductCard
+                  key={product._id}
+                  product={product}
+                  isCompared={isCompared(product.slug)}
+                  onCompareToggle={(item) => toggleCompare(item.slug)}
+                />
               ))}
             </div>
           </>

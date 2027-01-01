@@ -6,6 +6,7 @@ import { ALL_COLLECTIONS_QUERY } from "../lib/queries";
 import "./Collections.css";
 import Reveal from "../components/Reveal/Reveal";
 import SEO from "../components/SEO/SEO";
+import { EditorialListSkeleton } from "../components/Skeleton/Skeleton";
 
 export default function Collections() {
   const [collections, setCollections] = useState([]);
@@ -33,7 +34,7 @@ export default function Collections() {
         </p>
 
         {loading ? (
-          <p className="state-message">Loading collections...</p>
+          <EditorialListSkeleton count="{3}" />
         ) : collections.length === 0 ? (
           <p className="state-message">
             No collections published yet. Add your first one in Sanity Studio.

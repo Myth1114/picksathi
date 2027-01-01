@@ -376,3 +376,8 @@ select {
     transition: none;
   }
 }
+.sr-only {
+  position: fixed;
+  opacity: 0;
+  pointer-events: none;
+}

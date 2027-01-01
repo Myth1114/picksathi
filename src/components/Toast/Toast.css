@@ -1,0 +1,85 @@
+.toast-stack {
+  position: fixed;
+  left: 50%;
+  bottom: 1.25rem;
+  transform: translateX(-50%);
+  z-index: 120;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  width: min(92vw, 380px);
+  pointer-events: none;
+}
+
+.toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.7rem 0.9rem;
+  border-radius: 12px;
+  background: var(--color-primary, #3d2238);
+  color: #f9f6f1;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 10px 26px rgba(28, 17, 26, 0.24);
+  font-size: 0.84rem;
+  font-weight: 500;
+  animation: toast-in 0.22s ease;
+}
+
+.toast--success .toast__icon {
+  color: #f4c152;
+}
+
+.toast--error .toast__icon {
+  color: #f29b7e;
+}
+
+.toast--info .toast__icon {
+  color: #e6dccf;
+}
+
+.toast__icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.toast__message {
+  flex: 1;
+  line-height: 1.3;
+}
+
+.toast__close {
+  background: transparent;
+  border: none;
+  color: rgba(249, 246, 241, 0.7);
+  cursor: pointer;
+  padding: 2px;
+  display: grid;
+  place-items: center;
+}
+
+.toast__close:hover {
+  color: #ffffff;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Keep toasts clear of the CompareDrawer floating bar on mobile */
+@media (max-width: 640px) {
+  .toast-stack {
+    bottom: 5.25rem;
+  }
+}

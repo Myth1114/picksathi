@@ -13,12 +13,14 @@ import {
   ShieldCheck,
   Plus,
   Check,
+  Share2,
 } from "lucide-react";
 import { useCompare } from "../lib/useCompare";
 import { sanityClient, urlFor } from "../lib/sanity";
 import { PRODUCT_DETAIL_QUERY } from "../lib/queries";
 import { analytics } from "../lib/analytics";
 import { useSaved } from "../lib/useSaved";
+import { useToast } from "../components/Toast/Toast";
 
 import {
   getOfferFreshness,
@@ -49,6 +51,7 @@ export default function ProductDetail() {
   const { slug } = useParams();
   const { isSaved, toggleSave } = useSaved();
   const { isCompared, toggleCompare, isFull } = useCompare();
+  const { showToast } = useToast();
 
   const [product, setProduct] = useState(null);
   const [activeImage, setActiveImage] = useState(0);
@@ -89,6 +92,50 @@ export default function ProductDetail() {
       active = false;
     };
   }, [slug]);
+
+  const handleSaveClick = () => {
+    const alreadySaved = isSaved(slug);
+    toggleSave(slug);
+    showToast(
+      alreadySaved ? "Removed from Saved Finds" : "Saved to Finds",
+      alreadySaved ? "info" : "success"
+    );
+  };
+
+  const handleCompareClick = () => {
+    const alreadyCompared = isCompared(slug);
+    if (!alreadyCompared && isFull) {
+      showToast("Compare limit reached (3 items max)", "error");
+      return;
+    }
+    toggleCompare(slug);
+    showToast(
+      alreadyCompared ? "Removed from Compare" : "Added to Compare",
+      alreadyCompared ? "info" : "success"
+    );
+  };
+
+  const handleShareClick = async () => {
+    const shareUrl = window.location.href;
+
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(shareUrl);
+      } else {
+        const textarea = document.createElement("textarea");
+        textarea.value = shareUrl;
+        textarea.setAttribute("readonly", "");
+        textarea.className = "sr-only";
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand("copy");
+        document.body.removeChild(textarea);
+      }
+      showToast("Link copied! Ready to share.", "success");
+    } catch {
+      showToast("Could not copy link right now.", "error");
+    }
+  };
 
   if (loading) return <ProductDetailSkeleton />;
 
@@ -138,7 +185,6 @@ export default function ProductDetail() {
     ? "New"
     : null;
 
-  // Derive top discount pill from the first fresh offer with a valid discount
   const bestFreshOffer = offers
     .map((offer) => {
       const normalized = {
@@ -223,7 +269,18 @@ export default function ProductDetail() {
             {product.brand && <span>· {product.brand}</span>}
           </div>
 
-          <h1 className="info__title">{product.name}</h1>
+          <div className="info__title-row">
+            <h1 className="info__title">{product.name}</h1>
+            <button
+              type="button"
+              className="detail-share-icon-btn"
+              onClick={handleShareClick}
+              aria-label="Share this find"
+              title="Share link"
+            >
+              <Share2 size={18} />
+            </button>
+          </div>
 
           {hasSocialProof && (
             <div className="detail-social-proof">
@@ -291,7 +348,7 @@ export default function ProductDetail() {
                 saved ? "detail-save-btn--active" : ""
               }`.trim()}
               aria-pressed={saved}
-              onClick={() => toggleSave(slug)}
+              onClick={handleSaveClick}
             >
               <Heart size={16} className="detail-save-btn__icon" />
               <span>{saved ? "Saved to Finds" : "Save Find"}</span>
@@ -302,7 +359,6 @@ export default function ProductDetail() {
                 compared ? "detail-compare-btn--active" : ""
               }`.trim()}
               aria-pressed={compared}
-              disabled={compareDisabled}
               title={
                 compareDisabled
                   ? "Compare drawer is full (max 3 items)"
@@ -310,16 +366,10 @@ export default function ProductDetail() {
                   ? "Remove from comparison"
                   : "Add to comparison"
               }
-              onClick={() => toggleCompare(slug)}
+              onClick={handleCompareClick}
             >
               {compared ? <Check size={16} /> : <Plus size={16} />}
-              <span>
-                {compared
-                  ? "In Compare"
-                  : compareDisabled
-                  ? "Compare Full"
-                  : "Compare"}
-              </span>
+              <span>{compared ? "In Compare" : "Compare"}</span>
             </button>
           </div>
         </div>

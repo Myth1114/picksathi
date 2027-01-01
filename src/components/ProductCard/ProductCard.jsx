@@ -7,6 +7,8 @@ import {
   formatMoney,
 } from "../../lib/freshness";
 import { useSaved } from "../../lib/useSaved";
+import { useCompare } from "../../lib/useCompare";
+import { useToast } from "../Toast/Toast";
 import "./ProductCard.css";
 
 export default function ProductCard({ product, onCompareToggle, isCompared }) {
@@ -24,6 +26,8 @@ export default function ProductCard({ product, onCompareToggle, isCompared }) {
   } = product;
 
   const { isSaved, toggleSave } = useSaved();
+  const { isFull } = useCompare();
+  const { showToast } = useToast();
   const saved = isSaved(slug);
 
   const normalizedOffer = lowestOffer
@@ -61,15 +65,29 @@ export default function ProductCard({ product, onCompareToggle, isCompared }) {
   const handleSaveClick = (e) => {
     e.preventDefault();
     e.stopPropagation();
+    const alreadySaved = isSaved(slug);
     toggleSave(slug);
+    showToast(
+      alreadySaved ? "Removed from Saved Finds" : "Saved to Finds",
+      alreadySaved ? "info" : "success"
+    );
   };
 
   const handleCompareClick = (e) => {
     e.preventDefault();
     e.stopPropagation();
-    if (onCompareToggle) {
-      onCompareToggle(product);
+    if (!onCompareToggle) return;
+
+    if (!isCompared && isFull) {
+      showToast("Compare limit reached (3 items max)", "error");
+      return;
     }
+
+    onCompareToggle(product);
+    showToast(
+      isCompared ? "Removed from Compare" : "Added to Compare",
+      isCompared ? "info" : "success"
+    );
   };
 
   return (

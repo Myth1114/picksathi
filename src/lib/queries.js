@@ -86,13 +86,21 @@ export const PRODUCT_DETAIL_QUERY = `*[_type == "product" && slug.current == $sl
   }
 }`;
 export const ALL_CATEGORIES_QUERY = `*[_type == "category"] | order(name asc) {
+  _id,
+  name,
+  "slug": slug.current,
+  description,
+  image,
+  "productCount": count(*[_type == "product" && references(^._id)]),
+  "previewProducts": *[_type == "product" && category._ref == ^._id] | order(_createdAt desc)[0...4] {
     _id,
     name,
     "slug": slug.current,
-    description,
-    image,
-    "productCount": count(*[_type == "product" && references(^._id)])
-  }`;
+    "image": images[0],
+    "price": *[_type == "merchantOffer" && product._ref == ^._id && status == "active"] | order(price asc)[0].price,
+    "currency": *[_type == "merchantOffer" && product._ref == ^._id && status == "active"] | order(price asc)[0].market->currency
+  }
+}`;
 
 export const CATEGORY_DETAIL_QUERY = `*[_type == "category" && slug.current == $slug][0] {
     _id,

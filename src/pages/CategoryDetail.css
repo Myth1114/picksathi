@@ -1,20 +1,565 @@
-.category-detail__back {
+/* ==========================================================================
+   Category Detail Page — Editorial Banner, Editor Ticket & Ticket-Stack Feed
+   ========================================================================== */
+
+.cd-page {
+  padding: 1.5rem 0 5rem;
+}
+
+@media (min-width: 769px) {
+  .cd-page {
+    padding: 2.25rem 0 5rem;
+  }
+}
+
+.cd-back {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
+  font-weight: 600;
   color: var(--color-text-muted);
-  margin-bottom: 1.5rem;
+  margin-bottom: 1.15rem;
+  text-decoration: none;
+  transition: color 0.15s ease;
 }
 
-.category-detail__back:hover {
+.cd-back:hover {
   color: var(--color-primary);
 }
 
-.category-detail__title {
-  margin-bottom: 0.5rem;
+/* --------------------------------------------------------------------------
+     1. Editorial Department Banner
+     -------------------------------------------------------------------------- */
+.cd-banner {
+  position: relative;
+  border-radius: 18px;
+  overflow: hidden;
+  min-height: 180px;
+  display: flex;
+  align-items: flex-end;
+  background: var(--color-primary, #3d2238);
+  margin-bottom: 1.25rem;
 }
 
-.category-detail__lead {
-  margin-bottom: 2.25rem;
+@media (min-width: 769px) {
+  .cd-banner {
+    min-height: 230px;
+    border-radius: 22px;
+    margin-bottom: 1.5rem;
+  }
+}
+
+.cd-banner__img,
+.cd-banner__fallback {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cd-banner__fallback {
+  background: linear-gradient(135deg, #3d2238 0%, #6d3c59 100%);
+}
+
+.cd-banner__overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(28, 17, 26, 0.86) 0%,
+    rgba(28, 17, 26, 0.38) 58%,
+    rgba(28, 17, 26, 0.12) 100%
+  );
+}
+
+.cd-banner__content {
+  position: relative;
+  z-index: 2;
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+@media (min-width: 769px) {
+  .cd-banner__content {
+    padding: 1.75rem 2rem;
+  }
+}
+
+.cd-banner__eyebrow {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #f4c152;
+}
+
+.cd-banner__title {
+  font-family: var(--font-heading, "Fraunces", serif);
+  font-size: clamp(1.65rem, 4vw, 2.5rem);
+  color: #ffffff;
+  margin: 0;
+  line-height: 1.12;
+}
+
+.cd-banner__desc {
+  margin: 0.15rem 0 0;
+  font-size: 0.88rem;
+  color: rgba(249, 246, 241, 0.88);
+  max-width: 56ch;
+  line-height: 1.5;
+}
+
+/* --------------------------------------------------------------------------
+     2. Filter Pill Strip
+     -------------------------------------------------------------------------- */
+.cd-filters {
+  display: flex;
+  gap: 0.55rem;
+  overflow-x: auto;
+  padding-bottom: 0.5rem;
+  margin-bottom: 1.15rem;
+  scrollbar-width: none;
+}
+
+.cd-filters::-webkit-scrollbar {
+  display: none;
+}
+
+.cd-filter-pill {
+  flex-shrink: 0;
+  padding: 0.48rem 1rem;
+  border-radius: 999px;
+  border: 1px solid var(--color-border, #e6dccf);
+  background: var(--color-surface, #ffffff);
+  color: var(--color-text, #2b2118);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.18s ease, border-color 0.18s ease,
+    color 0.18s ease;
+}
+
+.cd-filter-pill:hover {
+  border-color: var(--color-primary, #3d2238);
+}
+
+.cd-filter-pill.is-active {
+  background: var(--color-primary, #3d2238);
+  border-color: var(--color-primary, #3d2238);
+  color: #f9f6f1;
+}
+
+/* --------------------------------------------------------------------------
+     3. Editor's Top Choice — Scalloped Paper-Cut Ticket
+     -------------------------------------------------------------------------- */
+.cd-editor-ticket {
+  position: relative;
+  margin-bottom: 1.5rem;
+  border-radius: 6px;
+  border: 1.5px solid #dfd2be;
+  background: #fdf9f3;
+  box-shadow: 0 4px 14px rgba(46, 35, 29, 0.05);
+  overflow: visible;
+}
+
+/* Scalloped left & right serrated paper-cut edges */
+.cd-editor-ticket::before,
+.cd-editor-ticket::after {
+  content: "";
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  width: 10px;
+  background-image: radial-gradient(
+    circle at 0 7px,
+    var(--color-bg, #f4f0e6) 5px,
+    #dfd2be 5.5px,
+    #dfd2be 6.5px,
+    transparent 7px
+  );
+  background-size: 10px 14px;
+  background-repeat: repeat-y;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.cd-editor-ticket::before {
+  left: -1.5px;
+}
+
+.cd-editor-ticket::after {
+  right: -1.5px;
+  transform: scaleX(-1);
+}
+
+.cd-editor-ticket__top {
+  display: flex;
+  gap: 1rem;
+  padding: 1.1rem 1.35rem;
+  align-items: center;
+}
+
+@media (min-width: 640px) {
+  .cd-editor-ticket__top {
+    gap: 1.25rem;
+    padding: 1.35rem 1.75rem;
+  }
+}
+
+.cd-editor-ticket__media {
+  width: 82px;
+  height: 82px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--color-surface, #ffffff);
+  border: 1px solid var(--color-border, #e6dccf);
+  flex-shrink: 0;
+}
+
+@media (min-width: 640px) {
+  .cd-editor-ticket__media {
+    width: 104px;
+    height: 104px;
+  }
+}
+
+.cd-editor-ticket__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.cd-editor-ticket__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+.cd-editor-ticket__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-accent, #b85c38);
+}
+
+.cd-editor-ticket__title {
+  font-family: var(--font-heading, "Fraunces", serif);
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--color-primary, #3d2238);
+  text-decoration: none;
+  line-height: 1.2;
+}
+
+.cd-editor-ticket__title:hover {
+  text-decoration: underline;
+}
+
+@media (min-width: 640px) {
+  .cd-editor-ticket__title {
+    font-size: 1.28rem;
+  }
+}
+
+.cd-editor-ticket__price-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.15rem;
+}
+
+.cd-editor-ticket__price {
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--color-primary, #3d2238);
+}
+
+.cd-editor-ticket__badge {
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #f2e8d8;
+  color: var(--color-text, #2b2118);
+}
+
+.cd-editor-ticket__footer {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 1.35rem;
+  border-top: 1.5px dashed #d8cbb8;
+  background: #f9f3ea;
+  border-radius: 0 0 6px 6px;
+}
+
+@media (min-width: 640px) {
+  .cd-editor-ticket__footer {
+    padding: 0.85rem 1.75rem;
+  }
+}
+
+.cd-editor-ticket__compare {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0.42rem 0.95rem;
+  border-radius: 999px;
+  border: 1px solid var(--color-primary, #3d2238);
+  background: var(--color-surface, #ffffff);
+  color: var(--color-primary, #3d2238);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.cd-editor-ticket__compare:hover:not(:disabled),
+.cd-editor-ticket__compare.is-active {
+  background: var(--color-primary, #3d2238);
+  color: #f9f6f1;
+}
+
+.cd-editor-ticket__compare:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.cd-editor-ticket__link {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--color-accent, #b85c38);
+  text-decoration: none;
+}
+
+.cd-editor-ticket__link:hover {
+  text-decoration: underline;
+}
+
+/* --------------------------------------------------------------------------
+     4. Ticket-Stack Feed
+     -------------------------------------------------------------------------- */
+.cd-ticket-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.cd-ticket {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 118px;
+  background: var(--color-surface, #ffffff);
+  border: 1px solid var(--color-border, #e6dccf);
+  border-radius: 16px;
+  overflow: hidden;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+@media (min-width: 640px) {
+  .cd-ticket {
+    grid-template-columns: minmax(0, 1fr) 156px;
+  }
+}
+
+.cd-ticket:hover {
+  border-color: #d5c5ae;
+  box-shadow: 0 8px 22px rgba(46, 35, 29, 0.06);
+}
+
+.cd-ticket__main {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.85rem;
+  text-decoration: none;
+  color: inherit;
+  min-width: 0;
+}
+
+@media (min-width: 640px) {
+  .cd-ticket__main {
+    gap: 1.15rem;
+    padding: 1rem 1.25rem;
+  }
+}
+
+.cd-ticket__media {
+  width: 74px;
+  height: 74px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--color-surface-alt, #f4efe6);
+  border: 1px solid var(--color-border, #e6dccf);
+  flex-shrink: 0;
+}
+
+@media (min-width: 640px) {
+  .cd-ticket__media {
+    width: 88px;
+    height: 88px;
+  }
+}
+
+.cd-ticket__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.cd-ticket__placeholder {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  font-size: 0.7rem;
+  color: var(--color-text-muted);
+}
+
+.cd-ticket__info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+.cd-ticket__title {
+  font-family: var(--font-heading, "Fraunces", serif);
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: var(--color-text, #2b2118);
+  margin: 0;
+  line-height: 1.25;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+@media (min-width: 640px) {
+  .cd-ticket__title {
+    font-size: 1.1rem;
+  }
+}
+
+.cd-ticket__meta {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.76rem;
+  color: var(--color-text-muted);
+}
+
+.cd-ticket__rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-weight: 700;
+  color: var(--color-text, #2b2118);
+}
+
+.cd-ticket__star {
+  color: #e2a024;
+  fill: #e2a024;
+}
+
+.cd-ticket__seller {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.74rem;
+  color: var(--color-text-muted);
+}
+
+/* Right Perforated Ticket Stub */
+.cd-ticket__stub {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  padding: 0.85rem 0.65rem;
+  border-left: 1.5px dashed var(--color-border, #d8cbb8);
+  background: #faf7f2;
+}
+
+.cd-ticket__price-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-align: center;
+}
+
+.cd-ticket__price {
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: var(--color-primary, #3d2238);
+  white-space: nowrap;
+}
+
+@media (min-width: 640px) {
+  .cd-ticket__price {
+    font-size: 1.05rem;
+  }
+}
+
+.cd-ticket__price-muted {
+  font-size: 0.76rem;
+  color: var(--color-text-muted);
+}
+
+.cd-ticket__tag {
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: var(--color-accent, #b85c38);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.cd-ticket__compare-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  padding: 0.42rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid var(--color-primary, #3d2238);
+  background: var(--color-primary, #3d2238);
+  color: #f9f6f1;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: opacity 0.15s ease, background-color 0.15s ease;
+}
+
+.cd-ticket__compare-btn:hover:not(:disabled) {
+  opacity: 0.92;
+}
+
+.cd-ticket__compare-btn.is-active {
+  background: var(--color-accent, #b85c38);
+  border-color: var(--color-accent, #b85c38);
+}
+
+.cd-ticket__compare-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }

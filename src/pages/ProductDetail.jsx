@@ -6,19 +6,20 @@ import {
   Clock,
   AlertCircle,
   ArrowLeft,
+  Heart,
 } from "lucide-react";
 import { sanityClient, urlFor } from "../lib/sanity";
 import { PRODUCT_DETAIL_QUERY } from "../lib/queries";
 import { analytics } from "../lib/analytics";
+import { useSaved } from "../lib/useSaved";
 import {
   getOfferFreshness,
   getDiscountPercent,
   formatMoney,
 } from "../lib/freshness";
-
 import Reveal from "../components/Reveal/Reveal";
-import "./ProductDetail.css";
 import SEO from "../components/SEO/SEO";
+import "./ProductDetail.css";
 
 function getToneIcon(tone) {
   if (tone === "success") return CheckCircle2;
@@ -26,8 +27,19 @@ function getToneIcon(tone) {
   return AlertCircle;
 }
 
+function getSafeExternalUrl(url) {
+  if (typeof url !== "string") return null;
+  const trimmed = url.trim();
+  if (trimmed.startsWith("https://") || trimmed.startsWith("http://")) {
+    return trimmed;
+  }
+  return null;
+}
+
 export default function ProductDetail() {
   const { slug } = useParams();
+  const { isSaved, toggleSave } = useSaved();
+
   const [product, setProduct] = useState(null);
   const [activeImage, setActiveImage] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -75,7 +87,7 @@ export default function ProductDetail() {
       <div className="detail-status">
         <p>{error}</p>
         <Link to="/explore" className="back-link">
-          ← Browse Explore
+          <ArrowLeft size={16} /> Browse Explore
         </Link>
       </div>
     );
@@ -86,7 +98,7 @@ export default function ProductDetail() {
       <div className="detail-status">
         <p>Product not found.</p>
         <Link to="/explore" className="back-link">
-          ← Back to PickSathi
+          <ArrowLeft size={16} /> Back to PickSathi
         </Link>
       </div>
     );
@@ -97,6 +109,34 @@ export default function ProductDetail() {
   const ogImage = images[0]
     ? urlFor(images[0]).width(1200).height(630).fit("crop").url()
     : undefined;
+
+  const saved = isSaved(slug);
+  const offers = product.offers || [];
+  const specs = product.specs || [];
+  const highlights = product.highlights || [];
+  const hasSpecs = specs.length > 0;
+
+  const badgeLabel = product.isFeatured
+    ? "Editor's Pick"
+    : product.isNew
+    ? "New"
+    : null;
+
+  // Derive top discount pill from the first fresh offer with a valid discount
+  const bestFreshOffer = offers
+    .map((offer) => {
+      const normalized = {
+        ...offer,
+        status: offer.status || "active",
+        lastPriceCheck: offer.lastPriceChecked || offer.lastPriceCheck,
+      };
+      const freshness = getOfferFreshness(normalized);
+      const discount = freshness.showDiscount
+        ? getDiscountPercent(normalized)
+        : null;
+      return { normalized, freshness, discount };
+    })
+    .find((entry) => entry.discount);
 
   return (
     <main className="product-detail">
@@ -114,9 +154,9 @@ export default function ProductDetail() {
         <ArrowLeft size={16} /> Back to Discoveries
       </Link>
 
-      <div className="product-detail__grid">
-        {/* Left: Image Gallery */}
-        <Reveal className="gallery">
+      {/* Top Comparison-Ticket Hero Card */}
+      <Reveal className="detail-hero">
+        <div className="gallery">
           <div className="gallery__main">
             {mainImage ? (
               <img
@@ -127,11 +167,13 @@ export default function ProductDetail() {
                   .auto("format")
                   .url()}
                 alt={mainImage.alt || product.name}
+                className="gallery__image"
               />
             ) : (
               <div className="gallery__placeholder">No image available</div>
             )}
           </div>
+
           {images.length > 1 && (
             <div className="gallery__thumbs">
               {images.map((img, i) => (
@@ -140,7 +182,7 @@ export default function ProductDetail() {
                   type="button"
                   className={`gallery__thumb ${
                     i === activeImage ? "is-active" : ""
-                  }`}
+                  }`.trim()}
                   onClick={() => setActiveImage(i)}
                   aria-label={`View image ${i + 1} of ${product.name}`}
                 >
@@ -157,76 +199,148 @@ export default function ProductDetail() {
               ))}
             </div>
           )}
-        </Reveal>
+        </div>
 
-        {/* Right: Info & Offers */}
-        <Reveal className="info" delay={1}>
+        <div className="detail-hero__info">
           <div className="info__meta">
             <span>{product.category?.name || "Discovery"}</span>
-            {product.brand && <span>• {product.brand}</span>}
+            {product.brand && <span>· {product.brand}</span>}
           </div>
 
           <h1 className="info__title">{product.name}</h1>
+
           {product.description && (
             <p className="info__desc">{product.description}</p>
           )}
 
-          {/* Merchant Offers */}
-          <div className="offers">
-            <h2 className="offers__heading">Where to buy</h2>
-            {product.offers && product.offers.length > 0 ? (
-              <div className="offers__list">
-                {product.offers.map((offer) => {
-                  // Match Sanity field name (lastPriceChecked) with freshness helper
-                  const normalizedOffer = {
-                    ...offer,
-                    status: offer.status || "active",
-                    lastPriceCheck:
-                      offer.lastPriceChecked || offer.lastPriceCheck,
-                  };
-                  const freshness = getOfferFreshness(normalizedOffer);
-                  const discount = freshness.showDiscount
-                    ? getDiscountPercent(normalizedOffer)
-                    : null;
-                  const formattedPrice = freshness.showPrice
-                    ? formatMoney(offer.price, offer.currency || "NPR")
-                    : null;
-                  const FreshIcon = getToneIcon(freshness.tone);
+          {(badgeLabel || bestFreshOffer?.discount) && (
+            <div className="detail-badges">
+              {badgeLabel && (
+                <span
+                  className={`detail-badge ${
+                    product.isNew && !product.isFeatured
+                      ? "detail-badge--new"
+                      : ""
+                  }`.trim()}
+                >
+                  {badgeLabel}
+                </span>
+              )}
+              {bestFreshOffer?.discount && (
+                <span className="detail-badge detail-badge--discount">
+                  -{bestFreshOffer.discount}% off
+                </span>
+              )}
+            </div>
+          )}
 
-                  return (
-                    <div key={offer._id} className="offer-row">
-                      <div>
-                        <div className="offer-row__merchant">
-                          {offer.merchant?.name || "Merchant"}
-                        </div>
+          {highlights.length > 0 && (
+            <div className="detail-highlights">
+              <h2 className="detail-highlights__title">Key Highlights</h2>
+              <ul className="highlights-list">
+                {highlights.map((item, i) => (
+                  <li key={i}>{item}</li>
+                ))}
+              </ul>
+            </div>
+          )}
 
-                        {formattedPrice ? (
-                          <div className="offer-row__price">
-                            {formattedPrice}
-                            {discount && (
-                              <span className="offer-row__discount">
-                                {" "}
-                                (-{discount}%)
-                              </span>
-                            )}
-                          </div>
-                        ) : (
-                          <div className="offer-row__price">
-                            Check store for live price
-                          </div>
-                        )}
+          <div className="detail-actions">
+            <button
+              type="button"
+              className={`detail-save-btn ${
+                saved ? "detail-save-btn--active" : ""
+              }`.trim()}
+              aria-pressed={saved}
+              onClick={() => toggleSave(slug)}
+            >
+              <Heart size={16} className="detail-save-btn__icon" />
+              <span>{saved ? "Saved to Finds" : "Save Find"}</span>
+            </button>
+          </div>
+        </div>
+      </Reveal>
 
-                        <div
-                          className={`offer-row__freshness is-${freshness.tone}`}
-                        >
-                          <FreshIcon size={13} />
-                          <span>{freshness.label}</span>
-                        </div>
+      {/* Ticket-style Dashed Divider */}
+      <div className="detail-divider" aria-hidden="true" />
+
+      {/* Bottom Side-by-Side Cards: Offers & Specifications */}
+      <Reveal
+        className={`detail-panels ${
+          !hasSpecs ? "detail-panels--single" : ""
+        }`.trim()}
+        delay={1}
+      >
+        {/* Left: Verified Store Offers */}
+        <section className="detail-panel" aria-labelledby="offers-heading">
+          <div className="detail-panel__header">
+            <h2 id="offers-heading" className="detail-panel__title">
+              Verified Store Offers
+            </h2>
+            {offers.length > 0 && (
+              <span className="detail-panel__count">
+                {offers.length} {offers.length === 1 ? "store" : "stores"}
+              </span>
+            )}
+          </div>
+
+          {offers.length > 0 ? (
+            <div className="offers__list">
+              {offers.map((offer) => {
+                const normalizedOffer = {
+                  ...offer,
+                  status: offer.status || "active",
+                  lastPriceCheck:
+                    offer.lastPriceChecked || offer.lastPriceCheck,
+                };
+                const freshness = getOfferFreshness(normalizedOffer);
+                const discount = freshness.showDiscount
+                  ? getDiscountPercent(normalizedOffer)
+                  : null;
+                const formattedPrice = freshness.showPrice
+                  ? formatMoney(offer.price, offer.currency || "NPR")
+                  : null;
+                const safeUrl = getSafeExternalUrl(offer.affiliateUrl);
+                const FreshIcon = getToneIcon(freshness.tone);
+
+                return (
+                  <div key={offer._id} className="offer-row">
+                    <div className="offer-row__info">
+                      <div className="offer-row__merchant">
+                        {offer.merchant?.name || "Merchant"}
                       </div>
 
-                      {freshness.canBuy && offer.affiliateUrl ? (
+                      <div
+                        className={`offer-row__freshness is-${freshness.tone}`}
+                      >
+                        <FreshIcon size={13} />
+                        <span>{freshness.label}</span>
+                      </div>
+                    </div>
+
+                    <div className="offer-row__right">
+                      <div className="offer-row__pricing">
+                        {formattedPrice ? (
+                          <>
+                            <span className="offer-row__price">
+                              {formattedPrice}
+                            </span>
+                            {discount && (
+                              <span className="offer-row__discount">
+                                -{discount}%
+                              </span>
+                            )}
+                          </>
+                        ) : (
+                          <span className="offer-row__price offer-row__price--muted">
+                            Check store
+                          </span>
+                        )}
+                      </div>
+
+                      {freshness.canBuy && safeUrl ? (
                         <a
-                          href={offer.affiliateUrl}
+                          href={safeUrl}
                           target="_blank"
                           rel="sponsored nofollow noopener"
                           className="offer-row__cta"
@@ -243,7 +357,8 @@ export default function ProductDetail() {
                             })
                           }
                         >
-                          Visit Store <ExternalLink size={15} />
+                          <span>Visit Store</span>
+                          <ExternalLink size={14} />
                         </a>
                       ) : (
                         <span
@@ -254,48 +369,42 @@ export default function ProductDetail() {
                         </span>
                       )}
                     </div>
-                  );
-                })}
-              </div>
-            ) : (
-              <p className="offers__empty">
-                No active offers available right now.
-              </p>
-            )}
-            <p className="offers__disclosure">
-              PickSathi may earn a commission when you purchase through certain
-              links on this website. This does not add any extra cost to you.
-            </p>
-          </div>
-
-          {/* Highlights */}
-          {product.highlights && product.highlights.length > 0 && (
-            <div className="detail-block">
-              <h2>Key Highlights</h2>
-              <ul className="highlights-list">
-                {product.highlights.map((item, i) => (
-                  <li key={i}>{item}</li>
-                ))}
-              </ul>
-            </div>
-          )}
-
-          {/* Specs */}
-          {product.specs && product.specs.length > 0 && (
-            <div className="detail-block">
-              <h2>Specifications</h2>
-              <dl className="specs-table">
-                {product.specs.map((spec, i) => (
-                  <div key={spec._key || i} className="specs-table__row">
-                    <dt>{spec.label}</dt>
-                    <dd>{spec.value}</dd>
                   </div>
-                ))}
-              </dl>
+                );
+              })}
             </div>
+          ) : (
+            <p className="offers__empty">
+              No active offers available right now.
+            </p>
           )}
-        </Reveal>
-      </div>
+
+          <p className="offers__disclosure">
+            PickSathi connects you directly to merchants and may earn a small
+            commission on qualifying purchases at no extra cost to you.
+          </p>
+        </section>
+
+        {/* Right: Full Specifications */}
+        {hasSpecs && (
+          <section className="detail-panel" aria-labelledby="specs-heading">
+            <div className="detail-panel__header">
+              <h2 id="specs-heading" className="detail-panel__title">
+                Full Specifications
+              </h2>
+            </div>
+
+            <dl className="specs-table">
+              {specs.map((spec, i) => (
+                <div key={spec._key || i} className="specs-table__row">
+                  <dt>{spec.label}</dt>
+                  <dd>{spec.value}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        )}
+      </Reveal>
     </main>
   );
 }

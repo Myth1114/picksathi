@@ -19,34 +19,39 @@ import PrivacyPolicy from "./pages/PrivacyPolicy";
 import Terms from "./pages/Terms";
 import Advertise from "./pages/Advertise";
 import NotFound from "./pages/NotFound";
+import ErrorBoundary from "./components/ErrorBoundary/ErrorBoundary";
+import Saved from "./pages/Saved";
 
 export default function App() {
   return (
     <BrowserRouter>
       <Layout>
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/explore" element={<Explore />} />
-          <Route path="/categories" element={<Categories />} />
-          <Route path="/category/:slug" element={<CategoryDetail />} />
-          <Route path="/search" element={<Search />} />
-          <Route path="/product/:slug" element={<ProductDetail />} />
-          <Route path="/collections" element={<Collections />} />
-          <Route path="/collection/:slug" element={<CollectionDetail />} />
+        <ErrorBoundary>
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/explore" element={<Explore />} />
+            <Route path="/categories" element={<Categories />} />
+            <Route path="/category/:slug" element={<CategoryDetail />} />
+            <Route path="/search" element={<Search />} />
+            <Route path="/product/:slug" element={<ProductDetail />} />
+            <Route path="/collections" element={<Collections />} />
+            <Route path="/collection/:slug" element={<CollectionDetail />} />
 
-          <Route path="/guides" element={<Guides />} />
-          <Route path="/guides/:slug" element={<GuideDetail />} />
-          <Route path="/about" element={<About />} />
-          <Route path="/contact" element={<Contact />} />
-          <Route
-            path="/affiliate-disclosure"
-            element={<AffiliateDisclosure />}
-          />
-          <Route path="/privacy-policy" element={<PrivacyPolicy />} />
-          <Route path="/terms" element={<Terms />} />
-          <Route path="/advertise" element={<Advertise />} />
-          <Route path="*" element={<NotFound />} />
-        </Routes>
+            <Route path="/guides" element={<Guides />} />
+            <Route path="/guides/:slug" element={<GuideDetail />} />
+            <Route path="/about" element={<About />} />
+            <Route path="/contact" element={<Contact />} />
+            <Route
+              path="/affiliate-disclosure"
+              element={<AffiliateDisclosure />}
+            />
+            <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+            <Route path="/terms" element={<Terms />} />
+            <Route path="/advertise" element={<Advertise />} />
+            <Route path="*" element={<NotFound />} />
+            <Route path="/saved" element={<Saved />} />
+          </Routes>
+        </ErrorBoundary>
       </Layout>
     </BrowserRouter>
   );

@@ -11,6 +11,7 @@ const PRIMARY_LINKS = [
   { to: "/collections", label: "Collections", num: "03" },
   { to: "/guides", label: "Guides", num: "04" },
   { to: "/about", label: "About", num: "05" },
+  { to: "/saved", label: "Wishlish", num: "06" },
 ];
 
 export default function Layout({ children }) {

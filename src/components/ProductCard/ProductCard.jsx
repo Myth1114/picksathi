@@ -1,13 +1,15 @@
 import { Link } from "react-router-dom";
+import { Heart, Plus } from "lucide-react";
 import { urlFor } from "../../lib/sanity";
 import {
   getOfferFreshness,
   getDiscountPercent,
   formatMoney,
 } from "../../lib/freshness";
+import { useSaved } from "../../lib/useSaved";
 import "./ProductCard.css";
 
-export default function ProductCard({ product }) {
+export default function ProductCard({ product, onCompareToggle, isCompared }) {
   const {
     name,
     slug,
@@ -20,6 +22,9 @@ export default function ProductCard({ product }) {
     isFeatured,
     isNew,
   } = product;
+
+  const { isSaved, toggleSave } = useSaved();
+  const saved = isSaved(slug);
 
   const normalizedOffer = lowestOffer
     ? {
@@ -48,10 +53,24 @@ export default function ProductCard({ product }) {
   const badgeLabel = isFeatured ? "Editor's Pick" : isNew ? "New" : null;
   const merchantLabel =
     offerCount && offerCount > 1
-      ? `${offerCount} stores`
+      ? `${offerCount} stores verified`
       : normalizedOffer?.merchant
       ? `via ${normalizedOffer.merchant}`
-      : null;
+      : "View details";
+
+  const handleSaveClick = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    toggleSave(slug);
+  };
+
+  const handleCompareClick = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (onCompareToggle) {
+      onCompareToggle(product);
+    }
+  };
 
   return (
     <Link
@@ -59,6 +78,34 @@ export default function ProductCard({ product }) {
       className="product-card surface-card--interactive"
     >
       <div className="product-card__media">
+        {image ? (
+          <img
+            src={urlFor(image)
+              .width(640)
+              .height(480)
+              .fit("crop")
+              .auto("format")
+              .url()}
+            alt={image.alt || name}
+            loading="lazy"
+            className="product-card__image"
+          />
+        ) : (
+          <div className="product-card__placeholder">No image</div>
+        )}
+
+        <button
+          type="button"
+          className={`product-card__save-btn ${
+            saved ? "product-card__save-btn--active" : ""
+          }`.trim()}
+          aria-label={saved ? "Remove from saved finds" : "Save find"}
+          aria-pressed={saved}
+          onClick={handleSaveClick}
+        >
+          <Heart size={16} className="product-card__heart-icon" />
+        </button>
+
         {badgeLabel && (
           <span
             className={`product-card__badge ${
@@ -68,52 +115,54 @@ export default function ProductCard({ product }) {
             {badgeLabel}
           </span>
         )}
-        {discount && (
-          <span className="product-card__discount-badge">-{discount}%</span>
-        )}
-        {image ? (
-          <img
-            src={urlFor(image)
-              .width(600)
-              .height(600)
-              .fit("crop")
-              .auto("format")
-              .url()}
-            alt={image.alt || name}
-            loading="lazy"
-          />
-        ) : (
-          <div className="product-card__placeholder">No image</div>
-        )}
       </div>
 
       <div className="product-card__body">
         <div className="product-card__meta">
           <span>{category?.name || "Discovery"}</span>
-          {brand && <span>• {brand}</span>}
+          {brand && <span>· {brand}</span>}
         </div>
 
         <h3 className="product-card__title">{name}</h3>
         {highlight && <p className="product-card__highlight">{highlight}</p>}
 
         <div className="product-card__footer">
-          {formattedPrice ? (
+          <div className="product-card__price-block">
             <div className="product-card__pricing">
-              <span className="product-card__price">{formattedPrice}</span>
-              {previousPrice && (
-                <span className="product-card__prev-price">
-                  {previousPrice}
+              {formattedPrice ? (
+                <>
+                  <span className="product-card__price">{formattedPrice}</span>
+                  {discount && (
+                    <span className="product-card__discount-pill">
+                      -{discount}%
+                    </span>
+                  )}
+                </>
+              ) : (
+                <span className="product-card__price product-card__price--muted">
+                  Check store price
                 </span>
               )}
             </div>
-          ) : (
-            <span className="product-card__price product-card__price--muted">
-              Check store price
-            </span>
+            {previousPrice && (
+              <span className="product-card__prev-price">{previousPrice}</span>
+            )}
+            <span className="product-card__merchant">{merchantLabel}</span>
+          </div>
+
+          {onCompareToggle && (
+            <button
+              type="button"
+              className={`product-card__compare-btn ${
+                isCompared ? "product-card__compare-btn--active" : ""
+              }`.trim()}
+              aria-pressed={Boolean(isCompared)}
+              onClick={handleCompareClick}
+            >
+              <Plus size={14} className="product-card__compare-icon" />
+              <span>{isCompared ? "Added" : "Compare"}</span>
+            </button>
           )}
-          <span className="product-card__merchant">
-            {merchantLabel || "View details"}
-          </span>
         </div>
       </div>
     </Link>

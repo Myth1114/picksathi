@@ -18,25 +18,34 @@ const PRICE_RANGES = [
 
 export default function Explore() {
   const { slug: categorySlug } = useParams();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
 
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  const [query, setQuery] = useState(searchParams.get("q") || "");
-  const [activeCategory, setActiveCategory] = useState(categorySlug || "all");
-  const [activeMerchant, setActiveMerchant] = useState("all");
-  const [priceRange, setPriceRange] = useState("all");
-  const [sort, setSort] = useState("recent");
+  const query = searchParams.get("q") || "";
+  const activeCategory = searchParams.get("category") || categorySlug || "all";
+  const activeMerchant = searchParams.get("merchant") || "all";
+  const priceRange = searchParams.get("price") || "all";
+  const sort = searchParams.get("sort") || "recent";
 
-  useEffect(() => {
-    setQuery(searchParams.get("q") || "");
-  }, [searchParams]);
+  const updateFilter = (key, value) => {
+    const next = new URLSearchParams(searchParams);
+    const trimmed = typeof value === "string" ? value.trim() : value;
 
-  useEffect(() => {
-    setActiveCategory(categorySlug || "all");
-  }, [categorySlug]);
+    if (
+      !trimmed ||
+      trimmed === "all" ||
+      (key === "sort" && trimmed === "recent")
+    ) {
+      next.delete(key);
+    } else {
+      next.set(key, value);
+    }
+
+    setSearchParams(next, { replace: true });
+  };
 
   useEffect(() => {
     let active = true;
@@ -143,11 +152,7 @@ export default function Explore() {
     query.trim() !== "";
 
   const clearFilters = () => {
-    setQuery("");
-    setActiveCategory("all");
-    setActiveMerchant("all");
-    setPriceRange("all");
-    setSort("recent");
+    setSearchParams({}, { replace: true });
   };
 
   const pageTitle =
@@ -175,14 +180,14 @@ export default function Explore() {
             className="input-editorial explore-controls__search"
             placeholder="Filter by name, brand, or category..."
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => updateFilter("q", e.target.value)}
             aria-label="Search products"
           />
 
           <select
             className="input-editorial explore-controls__sort"
             value={activeMerchant}
-            onChange={(e) => setActiveMerchant(e.target.value)}
+            onChange={(e) => updateFilter("merchant", e.target.value)}
             aria-label="Filter by merchant"
           >
             <option value="all">Merchant: All</option>
@@ -196,7 +201,7 @@ export default function Explore() {
           <select
             className="input-editorial explore-controls__sort"
             value={priceRange}
-            onChange={(e) => setPriceRange(e.target.value)}
+            onChange={(e) => updateFilter("price", e.target.value)}
             aria-label="Filter by price range"
           >
             {PRICE_RANGES.map((range) => (
@@ -209,7 +214,7 @@ export default function Explore() {
           <select
             className="input-editorial explore-controls__sort"
             value={sort}
-            onChange={(e) => setSort(e.target.value)}
+            onChange={(e) => updateFilter("sort", e.target.value)}
             aria-label="Sort products"
           >
             <option value="recent">Sort: Recently Added</option>
@@ -224,7 +229,7 @@ export default function Explore() {
             className={`btn btn--outline ${
               activeCategory === "all" ? "is-active" : ""
             }`}
-            onClick={() => setActiveCategory("all")}
+            onClick={() => updateFilter("category", "all")}
           >
             All
           </button>
@@ -235,7 +240,7 @@ export default function Explore() {
               className={`btn btn--outline ${
                 activeCategory === slug ? "is-active" : ""
               }`}
-              onClick={() => setActiveCategory(slug)}
+              onClick={() => updateFilter("category", slug)}
             >
               {name}
             </button>

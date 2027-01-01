@@ -1,19 +1,27 @@
 // Shared projection for product cards across Home, Explore, and Categories
+// Shared projection for product cards across Home, Explore, and Categories
 const PRODUCT_CARD_PROJECTION = `{
-    _id,
-    name,
-    "slug": slug.current,
-    isFeatured,
-    "brand": brand->name,
-    "category": category->{ name, "slug": slug.current },
-    "image": images[0],
-    "lowestOffer": *[_type == "merchantOffer" && product._ref == ^._id && status == "active"] | order(price asc)[0] {
-      price,
-      "currency": market->currency,
-      "merchant": merchant->name,
-      lastPriceChecked
-    }
-  }`;
+  _id,
+  name,
+  "slug": slug.current,
+  isFeatured,
+  isNew,
+  rating,
+  ratingCount,
+  totalSold,
+  "highlight": highlights[0],
+  "brand": brand->name,
+  "category": category->{ name, "slug": slug.current },
+  "image": images[0],
+  "offerCount": count(*[_type == "merchantOffer" && product._ref == ^._id && status == "active"]),
+  "lowestOffer": *[_type == "merchantOffer" && product._ref == ^._id && status == "active"] | order(price asc)[0] {
+    price,
+    previousPrice,
+    "currency": market->currency,
+    "merchant": merchant->name,
+    lastPriceChecked
+  }
+}`;
 
 export const HOME_QUERY = `{
     "categories": *[_type == "category"] | order(name asc)[0...6] {
@@ -47,27 +55,36 @@ export const HOME_QUERY = `{
 export const ALL_PRODUCTS_QUERY = `*[_type == "product"] | order(_createdAt desc) ${PRODUCT_CARD_PROJECTION}`;
 
 export const PRODUCT_DETAIL_QUERY = `*[_type == "product" && slug.current == $slug][0] {
+  _id,
+  name,
+  "slug": slug.current,
+  isFeatured,
+  isNew,
+  description,
+  highlights,
+  rating,
+  ratingCount,
+  totalSold,
+  specs,
+  images,
+  seoTitle,
+  seoDescription,
+  "brand": brand->name,
+  "category": category->{ name, "slug": slug.current },
+  "offers": *[_type == "merchantOffer" && product._ref == ^._id && status == "active"] | order(price asc) {
     _id,
-    name,
-    "slug": slug.current,
-    description,
-    highlights,
-    specs,
-    images,
-    seoTitle,
-    seoDescription,
-    "brand": brand->name,
-    "category": category->{ name, "slug": slug.current },
-    "offers": *[_type == "merchantOffer" && product._ref == ^._id && status == "active"] | order(price asc) {
-      _id,
-      price,
-      "currency": market->currency,
-      affiliateUrl,
-      availability,
-      lastPriceChecked,
-      "merchant": merchant->{ name, logo }
-    }
-  }`;
+    price,
+    previousPrice,
+    sellerName,
+    deliveryInfo,
+    returnPolicy,
+    "currency": market->currency,
+    affiliateUrl,
+    availability,
+    lastPriceChecked,
+    "merchant": merchant->{ name, logo }
+  }
+}`;
 export const ALL_CATEGORIES_QUERY = `*[_type == "category"] | order(name asc) {
     _id,
     name,
